@@ -1,0 +1,88 @@
+# Ladybug, on your own server.
+#
+# This is the file to download. It is deliberately NOT docker-compose.yml: that one is the
+# hosted deploy manifest, read by Coolify, and it pulls from a private registry, binds no
+# port because a proxy sits in front, and lets its secrets default to empty because the
+# platform supplies them. All three are wrong here.
+#
+#   curl -o docker-compose.yml https://raw.githubusercontent.com/abeedoolabs/ladybug/main/docker-compose.onprem.yml
+#   cat > .env <<ENV
+#   SESSION_SECRET=$(openssl rand -hex 32)
+#   RADISH_ENCRYPTION_KEYS=k1:$(openssl rand -hex 32)
+#   ENV
+#   docker compose up -d
+#
+# Then open http://localhost:3000: the first page creates the administrator and the first
+# organisation. No CLI, no seeding step, no migrations.
+
+services:
+  app:
+    image: ghcr.io/abeedoolabs/ladybug:${LADYBUG_VERSION:-latest}
+    pull_policy: always
+    container_name: ladybug
+    ports:
+      # Bound to the host, because an install may be the only thing on the box. Put a
+      # reverse proxy in front for TLS and change this to `127.0.0.1:3000:3000` so the app
+      # is only reachable through it.
+      - "${LADYBUG_PORT:-3000}:3000"
+    environment:
+      # The two `:?` entries below are QUOTED. Unquoted, the `: ` inside the error message
+      # makes YAML read the list item as a mapping, and compose rejects it with
+      # "environment.N must be a string", which does not mention quoting.
+      - NODE_ENV=production
+      - PORT=3000
+      - APP_ENV=production
+      - MONGO_URL=mongodb://mongo:27017/ladybug
+      # The address this install answers on, as a browser types it, scheme included.
+      #
+      # The default is right only for the quickstart above, where you reach the container
+      # directly on its port. Behind a proxy doing TLS it MUST be the public URL, or every
+      # form in the portal fails with "Cross-site POST form submissions are forbidden"
+      # while the pages render fine:
+      #
+      #   LADYBUG_ORIGIN=https://ladybug.example.com
+      - ORIGIN=${LADYBUG_ORIGIN:-http://localhost:${LADYBUG_PORT:-3000}}
+      # `:?` rather than a default: an empty SESSION_SECRET signs every session with
+      # nothing, so compose refuses to start instead of booting something forgeable.
+      - "SESSION_SECRET=${SESSION_SECRET:?set SESSION_SECRET - generate one with: openssl rand -hex 32}"
+      # Encrypts each tracker token (the GitLab or GitHub token a project files issues
+      # with). It is read lazily, so without it setup and signing in work and then saving a
+      # tracker fails; demanded up front instead. `k1:` names the key a stored value was
+      # encrypted under; keep it when you rotate (RADISH_ENCRYPTION_KEYS=k2:<new>,k1:<old>).
+      - "RADISH_ENCRYPTION_KEYS=${RADISH_ENCRYPTION_KEYS:?set RADISH_ENCRYPTION_KEYS - generate one with: openssl rand -hex 32, prefixed k1:}"
+      # Reports carry a screenshot and attachments; the report API caps a body at 9 MB.
+      - BODY_SIZE_LIMIT=10485760
+      # All reports, every key, per day (each client key also has its own hourly limit).
+      - LADYBUG_REPORTS_PER_DAY=${LADYBUG_REPORTS_PER_DAY:-500}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - app_logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/v1/health', (r) => {process.exit(r.statusCode < 500 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    # No ports published. Nothing outside this compose project needs the database, and an
+    # exposed MongoDB with no auth is the most common way these installs are lost. Add
+    # `ports: ["127.0.0.1:27017:27017"]` if you need to take a dump locally.
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=ladybug
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mongo_data:
+  app_logs:

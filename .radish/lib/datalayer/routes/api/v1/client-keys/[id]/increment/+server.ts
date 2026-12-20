@@ -1,0 +1,24 @@
+/**
+ * ═══════════════════════════════════════════════════════════
+ * 🌱 RADISH CLI - AUTO-GENERATED CODE
+ * ═══════════════════════════════════════════════════════════
+ *
+ * Generator:  Radish CLI v0.33.1
+ * Blueprint:  blueprints/ladybug.types.json
+ * Spec:       v1
+ * Entity:     ClientKey
+ * Package:    @generated/datalayer
+ *
+ * ⚠️  DO NOT EDIT
+ * Changes will be overwritten on next generation.
+ *
+ * Regenerate: radish-cli create datalayer .
+ * Docs:       https://radish-cli.dev
+ * ═══════════════════════════════════════════════════════════
+ */
+
+import { createRouteHandlers } from '@core/http/adapters/sveltekit/route-factory';
+import '@core/http/core/clientkey-handlers'; // Import to register service
+// PATCH /api/v1/{plural}/[id]/increment
+// Body: { fieldName: amount, ... }  e.g. { helpfulCount: 1, stock: -1 }
+export const { PATCH } = createRouteHandlers('clientkey', ['increment']);

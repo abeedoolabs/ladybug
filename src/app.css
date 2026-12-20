@@ -1,0 +1,81 @@
+/*
+ Generated ONCE by `radish create app`, then yours.
+ Regeneration preserves this file — your edits are safe here.
+ */
+/*
+ * The Tailwind entry point. Your `@source` globs, `@plugin` lines, `@theme` variables
+ * and plain CSS all belong here.
+ *
+ * The generated theme is src/theme.css, imported below. Anything you write after that
+ * import comes later in the stylesheet, and so wins.
+ */
+@import "tailwindcss";
+@source "../node_modules/@abeedoo/radish-components/dist/**/*.svelte";
+@plugin "daisyui";
+
+@import './theme.css';
+
+/*
+ * Ladybug themes. Declared after theme.css so they win: `ladybug` is the default and
+ * `ladybug-dark` follows the system's dark preference. Red primary, ink-black neutral —
+ * the insect, not a traffic light, so success/warning/error keep their usual hues.
+ */
+@plugin "daisyui/theme" {
+  name: "ladybug";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-primary: #d42a2a;
+  --color-primary-content: #ffffff;
+  --color-secondary: #292524;
+  --color-secondary-content: #fafaf9;
+  --color-accent: #0f766e;
+  --color-accent-content: #ffffff;
+  --color-neutral: #1c1917;
+  --color-neutral-content: #fafaf9;
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f6f5;
+  --color-base-300: #e7e5e4;
+  --color-base-content: #1c1917;
+  --color-info: #2563eb;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #d97706;
+  --color-warning-content: #ffffff;
+  --color-error: #b91c1c;
+  --color-error-content: #ffffff;
+  --radius-box: 0.5rem;
+  --radius-field: 0.375rem;
+  --radius-selector: 0.375rem;
+}
+
+@plugin "daisyui/theme" {
+  name: "ladybug-dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-primary: #ef4444;
+  --color-primary-content: #ffffff;
+  --color-secondary: #d6d3d1;
+  --color-secondary-content: #1c1917;
+  --color-accent: #2dd4bf;
+  --color-accent-content: #042f2e;
+  --color-neutral: #0c0a09;
+  --color-neutral-content: #e7e5e4;
+  --color-base-100: #1c1917;
+  --color-base-200: #151311;
+  --color-base-300: #2c2826;
+  --color-base-content: #e7e5e4;
+  --color-info: #60a5fa;
+  --color-info-content: #0b1220;
+  --color-success: #4ade80;
+  --color-success-content: #052e16;
+  --color-warning: #fbbf24;
+  --color-warning-content: #1c1300;
+  --color-error: #f87171;
+  --color-error-content: #2a0606;
+  --radius-box: 0.5rem;
+  --radius-field: 0.375rem;
+  --radius-selector: 0.375rem;
+}

@@ -1,0 +1,113 @@
+{
+  "$comment": "AI-friendly manifest - For complete metadata see ./MANIFEST.json",
+  "radish": {
+    "generator": "radish-cli",
+    "version": "0.33.1",
+    "layer": "datalayer",
+    "generated_path": ".radish/lib/datalayer"
+  },
+  "project": {
+    "name": "Ladybug",
+    "database": "mongodb",
+    "orm": "mongoose"
+  },
+  "entities": {
+    "count": 20,
+    "names": [
+      "User",
+      "Profile",
+      "Role",
+      "ApiKey",
+      "PasswordResetToken",
+      "Invitation",
+      "Setting",
+      "LogMessage",
+      "ScheduledJob",
+      "JobExecution",
+      "JobSnapshot",
+      "IdempotencyKey",
+      "Org",
+      "Project",
+      "Backend",
+      "Channel",
+      "ClientKey",
+      "RoutingRule",
+      "Delivery",
+      "PendingReport"
+    ],
+    "$ref": "./MANIFEST.json#/entities"
+  },
+  "architecture": {
+    "$comment": "Public API - Import paths for generated code",
+    "contracts": "@generated/datalayer/contracts",
+    "services": "@generated/datalayer/services",
+    "metadata": "@generated/datalayer/metadata",
+    "internal": {
+      "$comment": "Internal implementation details - Not exposed via package exports",
+      "repositories": ".radish/lib/datalayer/server/repos (internal only)",
+      "models": ".radish/lib/datalayer/server/models (internal only)",
+      "routes": ".radish/lib/datalayer/server/routes (internal only)"
+    }
+  },
+  "ai_guidelines": {
+    "generated_code_policy": "DO_NOT_EDIT - All code in .radish/ is regenerated on each build",
+    "extension_pattern": "Extend generated services in your application code, don't modify generated files",
+    "primary_api": "Use Services as your primary API - they handle auth, validation, and business logic",
+    "public_api": {
+      "services": "Primary API - Use these for all data operations",
+      "contracts": "Types and validation schemas",
+      "metadata": "Entity metadata and field definitions"
+    },
+    "import_examples": [
+      "import { UserService } from '@generated/datalayer/services';",
+      "import type { User, CreateUserInput } from '@generated/datalayer/contracts';",
+      "import { UserEntityMetadata, UserFieldsMetadata } from '@generated/datalayer/metadata';"
+    ],
+    "anti_patterns": [
+      "❌ Do NOT import repositories directly - Use services instead",
+      "❌ Do NOT import models directly - Use services instead",
+      "❌ Do NOT import from @generated/server/* - These paths are no longer exported"
+    ],
+    "regeneration": {
+      "command": "radish-cli create datalayer .",
+      "when": "After modifying blueprints YAML files",
+      "verify": "radish-cli verify"
+    },
+    "permissions": {
+      "$ref": "./MANIFEST.json#/permissions",
+      "enforcement": "Services automatically enforce permissions based on auth context",
+      "bypass": "Use serviceAuth({ userId, roles }) to create admin context"
+    }
+  },
+  "api": {
+    "rest": {
+      "base_path": "/api/v1",
+      "authentication": [
+        "bearer_token",
+        "session_cookie"
+      ],
+      "format": "JSON"
+    },
+    "metadata": {
+      "global": "/api/v1/schema/metadata",
+      "per_entity": "/api/v1/schema/metadata/{entity}",
+      "fields": "/api/v1/schema/metadata/{entity}/fields"
+    }
+  },
+  "documentation": {
+    "overview": ".radish/lib/datalayer/docs/README.md",
+    "api_reference": ".radish/lib/datalayer/docs/API.md",
+    "services": ".radish/lib/datalayer/docs/services.md",
+    "code_reference": ".radish/lib/datalayer/docs/code-reference.md",
+    "types": ".radish/lib/datalayer/docs/types.md",
+    "openapi": ".radish/lib/datalayer/docs/openapi.json",
+    "complete_metadata": "./MANIFEST.json"
+  },
+  "common_patterns": {
+    "create_entity": "const service = new EntityService(auth); await service.create(data);",
+    "query_entities": "const service = new EntityService(auth); await service.find({ filters, page, limit });",
+    "update_entity": "const service = new EntityService(auth); await service.update(id, updates);",
+    "delete_entity": "const service = new EntityService(auth); await service.delete(id);",
+    "get_metadata": "const service = new EntityService(auth); const metadata = await service.getAllMetadata();"
+  }
+}

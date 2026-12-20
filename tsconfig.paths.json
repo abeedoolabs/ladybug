@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@generated/datalayer/contracts": [
+        "./.radish/lib/datalayer/contracts"
+      ],
+      "@generated/datalayer/services": [
+        "./.radish/lib/datalayer/services"
+      ],
+      "@generated/datalayer/metadata": [
+        "./.radish/lib/datalayer/contracts/metadata"
+      ],
+      "@core/*": [
+        "./.radish/lib/datalayer/core/*"
+      ],
+      "@services/*": [
+        "./.radish/lib/datalayer/services/*"
+      ],
+      "@datalayer/*": [
+        "./.radish/lib/datalayer/*"
+      ]
+    }
+  }
+}

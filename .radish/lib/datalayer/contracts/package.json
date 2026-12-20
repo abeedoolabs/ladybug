@@ -1,0 +1,13 @@
+{
+  "name": "@generated/contracts",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Generated contracts package with Zod schemas and TypeScript types",
+  "dependencies": {
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}

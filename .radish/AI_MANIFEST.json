@@ -1,0 +1,70 @@
+{
+  "$comment": "AI-friendly project manifest - For complete metadata see ./MANIFEST.json",
+  "radish": {
+    "generator": "radish-cli",
+    "version": "0.33.1",
+    "type": "full-stack-application"
+  },
+  "project": {
+    "name": "ladybug",
+    "structure": {
+      "blueprints": "blueprints/",
+      "generated": ".radish/",
+      "application": "Application code lives outside .radish/"
+    }
+  },
+  "ai_guidelines": {
+    "generated_code_policy": "DO_NOT_EDIT - All code in .radish/ is automatically regenerated",
+    "regeneration": {
+      "command": "radish-cli create datalayer . --schema blueprints/ladybug.types.json",
+      "when": "After modifying blueprint YAML files",
+      "verify": "radish-cli verify"
+    },
+    "development_workflow": [
+      "1. Edit blueprints in blueprints/ directory",
+      "2. Regenerate with radish-cli create datalayer .",
+      "3. Import generated code using @generated/* paths",
+      "4. Build application features on top of generated services"
+    ]
+  },
+  "generated_layers": {
+    "$ref": "./MANIFEST.json#/layers",
+    "datalayer": {
+      "location": ".radish/lib/datalayer/",
+      "manifest": ".radish/lib/datalayer/MANIFEST.json",
+      "ai_manifest": ".radish/lib/datalayer/docs/AI_MANIFEST.json",
+      "public_api": {
+        "contracts": "@generated/datalayer/contracts",
+        "services": "@generated/datalayer/services",
+        "metadata": "@generated/datalayer/metadata"
+      },
+      "purpose": "Data models, services, repositories, and API routes",
+      "usage": "Import services from @generated/datalayer/services for all data operations"
+    },
+    "ui": {
+      "status": "not_generated",
+      "owner": "you",
+      "reason": "There is no UI generator and no UI blueprint. Layout, hierarchy and visual judgement do not survive being squeezed into a schema.",
+      "usage": "Write Svelte in src/routes/ and src/lib/components/ against the services and metadata above. The /ui skill has the conventions."
+    }
+  },
+  "key_files": {
+    "project_manifest": ".radish/MANIFEST.json",
+    "datalayer_manifest": ".radish/lib/datalayer/MANIFEST.json",
+    "datalayer_ai_guide": ".radish/lib/datalayer/docs/AI_MANIFEST.json",
+    "blueprint": "blueprints/ladybug.types.json",
+    "tsconfig_paths": "tsconfig.paths.json"
+  },
+  "verification": {
+    "command": "radish-cli verify",
+    "info_command": "radish-cli info",
+    "purpose": "Verify generated code matches current blueprints"
+  },
+  "common_tasks": {
+    "start_console": "radish-cli console .",
+    "verify_sync": "radish-cli verify",
+    "view_info": "radish-cli info",
+    "regenerate": "radish-cli create datalayer . --schema blueprints/ladybug.types.json",
+    "clean": "radish-cli clean ."
+  }
+}

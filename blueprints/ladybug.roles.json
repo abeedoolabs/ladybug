@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "roles": {
+    "ADMIN": {
+      "label": "Platform administrator",
+      "description": "Operates the install: global settings, organisations, users. Holds system:admin.",
+      "isSystem": true,
+      "permissions": []
+    },
+    "ORG_ADMIN": {
+      "label": "Organisation admin",
+      "description": "Everything inside their organisation, including backends, tracker tokens and notification channels",
+      "isSystem": true,
+      "permissions": [
+        "project:create", "project:view:all", "project:edit:all",
+        "backend:create", "backend:view:all", "backend:edit:all",
+        "channel:create", "channel:view:all", "channel:edit:all",
+        "clientkey:create", "clientkey:view:all", "clientkey:edit:all",
+        "routingrule:create", "routingrule:view:all", "routingrule:edit:all",
+        "delivery:view:all", "delivery:edit:all",
+        "pendingreport:view:all"
+      ]
+    },
+    "MEMBER": {
+      "label": "Member",
+      "description": "Manages projects, client keys, routing rules and deliveries; can see backends but not set them up",
+      "isSystem": true,
+      "permissions": [
+        "project:create", "project:view:all", "project:edit:all",
+        "backend:view:all",
+        "channel:view:all",
+        "clientkey:create", "clientkey:view:all", "clientkey:edit:all",
+        "routingrule:create", "routingrule:view:all", "routingrule:edit:all",
+        "delivery:view:all", "delivery:edit:all"
+      ]
+    },
+    "VIEWER": {
+      "label": "Viewer",
+      "description": "Read-only access to their organisation",
+      "isSystem": true,
+      "permissions": [
+        "project:view:all",
+        "backend:view:all",
+        "channel:view:all",
+        "clientkey:view:all",
+        "routingrule:view:all",
+        "delivery:view:all"
+      ]
+    }
+  }
+}

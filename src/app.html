@@ -1,0 +1,41 @@
+<!--
+  Generated ONCE by `radish create app`, then yours.
+  Regeneration preserves this file — your edits are safe here.
+-->
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		%sveltekit.head%
+		<!--
+			BELOW %sveltekit.head%, and it must stay there.
+
+			A document may have only one title: a parser keeps the FIRST in tree order and
+			discards the rest. With this line above the placeholder the app name won first on
+			every route, so every <svelte:head><title> a page set was parsed and thrown away —
+			including the ones that end up in a share card when someone pastes a link into a
+			chat.
+
+			Below it, it behaves the way a default should: a page that sets a title wins, a page
+			that sets none falls back to this.
+		-->
+		<title>ladybug</title>
+	</head>
+	<!--
+		preload-data="tap", NOT "hover".
+
+		"hover" runs a page's `load` on mouseenter. Every admin list page here has a
+		`+page.server.ts` that queries Mongo with pagination and field metadata, and the
+		generated sidebar is a dense column of links to exactly those pages — so dragging the
+		pointer down it fires one server load per link. On a 32-entity app that cost real
+		debugging time chasing heap exhaustion that turned out to be hovering.
+
+		"tap" starts the load on pointerdown, before the click completes, which is the part
+		worth having.
+	-->
+	<body data-sveltekit-preload-data="tap">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

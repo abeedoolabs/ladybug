@@ -1,0 +1,728 @@
+{
+  "version": 1,
+  "entities": {
+    "Org": {
+      "label": "Organisation",
+      "description": "A walled-off organisation. Everything below belongs to exactly one.",
+      "plural": "orgs",
+      "ownership": "system",
+      "tenant": true,
+      "scope": {
+        "field": "_id",
+        "matchUserField": "orgIds"
+      },
+      "fields": {
+        "name": {
+          "type": "string",
+          "required": true,
+          "label": "Name",
+          "search": true
+        },
+        "slug": {
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "label": "Slug"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "label": "Active"
+        }
+      },
+      "filters": [
+        "active"
+      ]
+    },
+    "User": {
+      "extends": "User",
+      "label": "User",
+      "plural": "users",
+      "fields": {
+        "orgIds": {
+          "type": "objectId[]",
+          "ref": "Org",
+          "label": "Organisations"
+        }
+      }
+    },
+    "Project": {
+      "label": "Project",
+      "description": "A product or app reporting into one tracker project",
+      "plural": "projects",
+      "ownership": "system",
+      "fields": {
+        "orgId": {
+          "type": "objectId",
+          "ref": "Org",
+          "required": true,
+          "label": "Organisation"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "label": "Name",
+          "search": true
+        },
+        "slug": {
+          "type": "string",
+          "required": true,
+          "label": "Slug"
+        },
+        "description": {
+          "type": "string",
+          "label": "Description"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "label": "Active"
+        }
+      },
+      "filters": [
+        "active"
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "orgId",
+            "slug"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    "Backend": {
+      "label": "Backend",
+      "description": "The issue tracker a project files into, with its credentials",
+      "plural": "backends",
+      "ownership": "system",
+      "fields": {
+        "orgId": {
+          "type": "objectId",
+          "ref": "Org",
+          "required": true,
+          "label": "Organisation"
+        },
+        "projectId": {
+          "type": "objectId",
+          "ref": "Project",
+          "required": true,
+          "label": "Project"
+        },
+        "provider": {
+          "type": "enum",
+          "values": [
+            {
+              "key": "gitlab",
+              "label": "GitLab"
+            },
+            {
+              "key": "github",
+              "label": "GitHub"
+            }
+          ],
+          "required": true,
+          "label": "Provider"
+        },
+        "baseUrl": {
+          "type": "url",
+          "required": true,
+          "label": "Base URL"
+        },
+        "trackerProject": {
+          "type": "string",
+          "required": true,
+          "label": "Tracker project (ID, path or owner/repo)"
+        },
+        "token": {
+          "type": "encryptedKey",
+          "required": true,
+          "label": "Access token",
+          "expose": {
+            "read": false
+          }
+        },
+        "defaultLabels": {
+          "type": "string[]",
+          "label": "Default labels"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "label": "Active"
+        },
+        "lastCheckStatus": {
+          "type": "enum",
+          "values": [
+            "never",
+            "ok",
+            "failed"
+          ],
+          "default": "never",
+          "label": "Last check",
+          "expose": {
+            "create": false,
+            "update": false
+          }
+        },
+        "lastCheckMessage": {
+          "type": "string",
+          "label": "Last check message",
+          "expose": {
+            "create": false,
+            "update": false
+          }
+        },
+        "lastCheckAt": {
+          "type": "isoDate",
+          "label": "Last checked at",
+          "expose": {
+            "create": false,
+            "update": false
+          }
+        }
+      },
+      "filters": [
+        "projectId",
+        "provider",
+        "active"
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "orgId",
+            "projectId"
+          ]
+        }
+      ]
+    },
+    "NotificationChannel": {
+      "label": "Notification channel",
+      "description": "Where a project's reports are announced after they are filed: a signed webhook, Slack, Discord or Telegram. Its URL and secret are stored encrypted.",
+      "plural": "notification-channels",
+      "ownership": "system",
+      "fields": {
+        "orgId": {
+          "type": "objectId",
+          "ref": "Org",
+          "required": true,
+          "label": "Organisation"
+        },
+        "projectId": {
+          "type": "objectId",
+          "ref": "Project",
+          "required": true,
+          "label": "Project"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "label": "Name"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            {
+              "key": "webhook",
+              "label": "Webhook"
+            },
+            {
+              "key": "slack",
+              "label": "Slack"
+            },
+            {
+              "key": "discord",
+              "label": "Discord"
+            },
+            {
+              "key": "telegram",
+              "label": "Telegram"
+            }
+          ],
+          "required": true,
+          "label": "Kind"
+        },
+        "url": {
+          "type": "encryptedKey",
+          "lastChars": 4,
+          "label": "URL (webhook, Slack, Discord)",
+          "expose": {
+            "read": false
+          }
+        },
+        "secret": {
+          "type": "encryptedKey",
+          "lastChars": 4,
+          "label": "Signing secret (webhook) or bot token (Telegram)",
+          "expose": {
+            "read": false
+          }
+        },
+        "chatId": {
+          "type": "string",
+          "label": "Telegram chat ID"
+        },
+        "onDelivered": {
+          "type": "boolean",
+          "default": true,
+          "label": "When an issue is filed"
+        },
+        "onFailed": {
+          "type": "boolean",
+          "default": true,
+          "label": "When filing fails"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "label": "Active"
+        },
+        "lastStatus": {
+          "type": "enum",
+          "values": [
+            "never",
+            "ok",
+            "failed"
+          ],
+          "default": "never",
+          "label": "Last send",
+          "expose": {
+            "create": false,
+            "update": false
+          }
+        },
+        "lastMessage": {
+          "type": "string",
+          "label": "Last send message",
+          "expose": {
+            "create": false,
+            "update": false
+          }
+        },
+        "lastAt": {
+          "type": "isoDate",
+          "label": "Last sent at",
+          "expose": {
+            "create": false,
+            "update": false
+          }
+        }
+      },
+      "filters": [
+        "projectId",
+        "kind",
+        "active"
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "orgId",
+            "projectId"
+          ]
+        }
+      ]
+    },
+    "ClientKey": {
+      "label": "Client key",
+      "description": "A public key a client (web, app, agent, CLI) uses to file reports into a project. Only its SHA-256 and last 4 characters are stored.",
+      "plural": "client-keys",
+      "ownership": "system",
+      "fields": {
+        "orgId": {
+          "type": "objectId",
+          "ref": "Org",
+          "required": true,
+          "label": "Organisation"
+        },
+        "projectId": {
+          "type": "objectId",
+          "ref": "Project",
+          "required": true,
+          "label": "Project"
+        },
+        "name": {
+          "type": "string",
+          "required": true,
+          "label": "Name",
+          "search": true
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            {
+              "key": "web",
+              "label": "Web"
+            },
+            {
+              "key": "app",
+              "label": "App"
+            },
+            {
+              "key": "agent",
+              "label": "Agent"
+            },
+            {
+              "key": "cli",
+              "label": "CLI"
+            }
+          ],
+          "required": true,
+          "label": "Kind"
+        },
+        "key": {
+          "type": "secretKey",
+          "lastChars": 4,
+          "required": true,
+          "label": "Key",
+          "expose": {
+            "read": false
+          }
+        },
+        "labels": {
+          "type": "string[]",
+          "label": "Labels"
+        },
+        "titlePrefix": {
+          "type": "string",
+          "label": "Title prefix"
+        },
+        "allowedOrigins": {
+          "type": "string[]",
+          "label": "Allowed origins (web)"
+        },
+        "ratePerHour": {
+          "type": "int",
+          "default": 30,
+          "label": "Rate per hour"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "label": "Active"
+        },
+        "lastUsedAt": {
+          "type": "isoDate",
+          "label": "Last used",
+          "expose": {
+            "create": false,
+            "update": false
+          }
+        },
+        "expiresAt": {
+          "type": "isoDate",
+          "label": "Expires"
+        }
+      },
+      "filters": [
+        "projectId",
+        "kind",
+        "active"
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "keyHash"
+          ],
+          "unique": true,
+          "sparse": true
+        },
+        {
+          "fields": [
+            "orgId",
+            "projectId"
+          ]
+        }
+      ]
+    },
+    "RoutingRule": {
+      "label": "Routing rule",
+      "description": "Ordered rule that adds labels, an assignee or a title prefix to matching reports",
+      "plural": "routing-rules",
+      "ownership": "system",
+      "fields": {
+        "orgId": {
+          "type": "objectId",
+          "ref": "Org",
+          "required": true,
+          "label": "Organisation"
+        },
+        "projectId": {
+          "type": "objectId",
+          "ref": "Project",
+          "required": true,
+          "label": "Project"
+        },
+        "position": {
+          "type": "int",
+          "default": 0,
+          "label": "Order"
+        },
+        "matchKind": {
+          "type": "enum",
+          "values": [
+            "bug",
+            "ui",
+            "feedback",
+            "idea"
+          ],
+          "label": "Match kind"
+        },
+        "matchArea": {
+          "type": "string",
+          "label": "Match area"
+        },
+        "matchSeverity": {
+          "type": "enum",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "label": "Match severity"
+        },
+        "matchReporterType": {
+          "type": "enum",
+          "values": [
+            "human",
+            "agent"
+          ],
+          "label": "Match reporter type"
+        },
+        "addLabels": {
+          "type": "string[]",
+          "label": "Add labels"
+        },
+        "assignee": {
+          "type": "string",
+          "label": "Assignee"
+        },
+        "titlePrefix": {
+          "type": "string",
+          "label": "Title prefix"
+        },
+        "active": {
+          "type": "boolean",
+          "default": true,
+          "label": "Active"
+        }
+      },
+      "filters": [
+        "projectId",
+        "active"
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "orgId",
+            "projectId",
+            "position"
+          ]
+        }
+      ]
+    },
+    "Delivery": {
+      "label": "Delivery",
+      "description": "Metadata for one received report and what happened to it. Never holds description, screenshot or diagnostics.",
+      "plural": "deliveries",
+      "ownership": "system",
+      "fields": {
+        "orgId": {
+          "type": "objectId",
+          "ref": "Org",
+          "required": true,
+          "label": "Organisation"
+        },
+        "projectId": {
+          "type": "objectId",
+          "ref": "Project",
+          "required": true,
+          "label": "Project"
+        },
+        "clientKeyId": {
+          "type": "objectId",
+          "ref": "ClientKey",
+          "required": true,
+          "label": "Client key"
+        },
+        "receivedAt": {
+          "type": "isoDate",
+          "required": true,
+          "label": "Received at"
+        },
+        "reporterType": {
+          "type": "enum",
+          "values": [
+            "human",
+            "agent"
+          ],
+          "default": "human",
+          "label": "Reporter type"
+        },
+        "reporterAgent": {
+          "type": "string",
+          "label": "Agent"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "bug",
+            "ui",
+            "feedback",
+            "idea"
+          ],
+          "required": true,
+          "label": "Kind"
+        },
+        "area": {
+          "type": "string",
+          "label": "Area"
+        },
+        "severity": {
+          "type": "enum",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "label": "Severity"
+        },
+        "title": {
+          "type": "string",
+          "label": "Title",
+          "search": true
+        },
+        "dedupeKeyHash": {
+          "type": "string",
+          "label": "Duplicate key (hashed)"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "pending",
+            "delivered",
+            "failed",
+            "duplicate"
+          ],
+          "default": "pending",
+          "label": "Status"
+        },
+        "duplicateOfId": {
+          "type": "objectId",
+          "ref": "Delivery",
+          "label": "Duplicate of"
+        },
+        "issueRef": {
+          "type": "string",
+          "label": "Issue ref"
+        },
+        "issueUrl": {
+          "type": "url",
+          "label": "Issue URL"
+        },
+        "attempts": {
+          "type": "int",
+          "default": 0,
+          "label": "Attempts"
+        },
+        "error": {
+          "type": "string",
+          "label": "Error"
+        }
+      },
+      "filters": [
+        "projectId",
+        "clientKeyId",
+        "status",
+        "kind",
+        "severity",
+        "reporterType",
+        "area"
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "orgId",
+            "projectId",
+            "receivedAt"
+          ]
+        },
+        {
+          "fields": [
+            "orgId",
+            "status",
+            "receivedAt"
+          ]
+        },
+        {
+          "fields": [
+            "orgId",
+            "projectId",
+            "dedupeKeyHash",
+            "receivedAt"
+          ]
+        },
+        {
+          "fields": [
+            "clientKeyId",
+            "dedupeKeyHash"
+          ]
+        }
+      ]
+    },
+    "PendingReport": {
+      "label": "Pending report",
+      "description": "Encrypted report content held only while the tracker is unreachable; deleted on success or expiry",
+      "plural": "pending-reports",
+      "ownership": "system",
+      "fields": {
+        "orgId": {
+          "type": "objectId",
+          "ref": "Org",
+          "required": true,
+          "label": "Organisation"
+        },
+        "deliveryId": {
+          "type": "objectId",
+          "ref": "Delivery",
+          "required": true,
+          "unique": true,
+          "label": "Delivery"
+        },
+        "payload": {
+          "type": "encryptedKey",
+          "required": true,
+          "label": "Payload",
+          "expose": {
+            "read": false
+          }
+        },
+        "expiresAt": {
+          "type": "isoDate",
+          "required": true,
+          "label": "Expires at"
+        },
+        "nextAttemptAt": {
+          "type": "isoDate",
+          "required": true,
+          "label": "Next attempt"
+        }
+      },
+      "indexes": [
+        {
+          "fields": [
+            "expiresAt"
+          ],
+          "expireAfterSeconds": 0
+        },
+        {
+          "fields": [
+            "nextAttemptAt"
+          ]
+        }
+      ]
+    }
+  }
+}

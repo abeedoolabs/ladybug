@@ -1,0 +1,36 @@
+{
+  "$schema": "https://radish-cli.dev/schemas/manifest.v1.json",
+  "manifestVersion": "1.0",
+  "radishVersion": "0.33.1",
+  "projectName": "ladybug",
+  "generatedAt": "2026-12-18T23:46:49.359Z",
+  "blueprints": {
+    "types": {
+      "path": "blueprints/ladybug.types.json",
+      "hash": "sha256:cf54ad25d04b83a2",
+      "specVersion": 1,
+      "lastModified": "2026-12-18T21:52:12.000Z"
+    }
+  },
+  "layers": {
+    "datalayer": {
+      "enabled": true,
+      "manifestPath": "lib/datalayer/MANIFEST.json",
+      "version": "1.0.0",
+      "generatedAt": "2026-12-18T23:46:49.359Z"
+    },
+    "infrastructure": {
+      "enabled": false,
+      "manifestPath": null,
+      "version": null,
+      "generatedAt": null
+    }
+  },
+  "cli": {
+    "version": "0.33.1",
+    "command": "radish-cli create datalayer . --schema blueprints/ladybug.types.json",
+    "nodeVersion": "v22.18.0",
+    "platform": "darwin",
+    "cwd": "."
+  }
+}

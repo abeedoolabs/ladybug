@@ -1,0 +1,12 @@
+openapi: 3.0.3
+info:
+  title: Ladybug API
+  description: API for Ladybug
+  version: 0.33.1
+
+servers:
+  - url: /api/v1
+    description: This deployment
+
+# For full spec, see openapi.json
+# Or import openapi.json into Swagger Editor: https://editor.swagger.io/

@@ -1,0 +1,22 @@
+/**
+ * ═══════════════════════════════════════════════════════════
+ * 🌱 RADISH CLI - AUTO-GENERATED CODE
+ * ═══════════════════════════════════════════════════════════
+ *
+ * Generator:  Radish CLI v0.33.1
+ * Blueprint:  blueprints/ladybug.types.json
+ * Spec:       v1
+ * Entity:     Project
+ * Package:    @generated/datalayer
+ *
+ * ⚠️  DO NOT EDIT
+ * Changes will be overwritten on next generation.
+ *
+ * Regenerate: radish-cli create datalayer .
+ * Docs:       https://radish-cli.dev
+ * ═══════════════════════════════════════════════════════════
+ */
+
+import { createRouteHandlers } from '@core/http/adapters/sveltekit/route-factory';
+import '@core/http/core/project-handlers';
+export const { GET, PATCH, DELETE } = createRouteHandlers('project', ['get', 'update', 'remove']);

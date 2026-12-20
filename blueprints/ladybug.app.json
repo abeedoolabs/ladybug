@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "app": {
+    "name": "Ladybug",
+    "description": "Turns bug reports and feedback from people and AI agents into issues in the team's own tracker",
+    "domain": "developer-tools"
+  },
+  "features": {
+    "cms": false,
+    "grants": false,
+    "datasets": false
+  }
+}
